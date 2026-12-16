@@ -11,7 +11,7 @@ import { Admin } from "./components/Admin.jsx";
 import { AdminUsuarios } from "./components/AdminUsuarios.jsx";
 import { Error404 } from "./components/Error404.jsx";
 
-export function resolverRuta(hash, loged, setLoged, usuarios, setUser) {
+export function resolverRuta(hash, loged, setLoged, usuarios, setUsuarios, setUser) {
     const ruta = hash.slice(2).split("/");
 
     if (!loged) {
@@ -19,7 +19,7 @@ export function resolverRuta(hash, loged, setLoged, usuarios, setUser) {
             return <Login setLoged={setLoged} usuarios={usuarios} setUser={setUser} />;
         }
         if (ruta[0] === "registro") {
-            return <Registro setLoged={setLoged} />;
+            return <Registro setLoged={setLoged} usuarios={usuarios} setUsuarios={setUsuarios} setUser={setUser} />;
         }
         window.location.hash = "#/error404";
         return <Error404 from="login" />;

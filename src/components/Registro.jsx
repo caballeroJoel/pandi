@@ -8,7 +8,7 @@ const errores = {
     "pass-no-coinciden": "Las contraseñas no coinciden",
 };
 
-export function Registro({ estado, setLoged }) {
+export function Registro({ estado, setLoged, usuarios, setUsuarios, setUser }) {
     const [res, setRes] = useState(null);
     const [datos, setDatos] = useState({ name: "", apellidos: "", username: "", mail: "", pass: "", pass2: "" });
     const [error, setError] = useState(null);
@@ -21,22 +21,57 @@ export function Registro({ estado, setLoged }) {
     const entrar = (e) => {
         e.preventDefault();
 
-        const nameValido = datos.name.trim() !== "";
-        const apellidosValidos = datos.apellidos.trim() !== "";
-        const usernameValido = datos.username.trim() !== "";
-        const mailValido = datos.mail.trim() !== "";
-        const passValida = datos.pass.length >= 8;
-        const passCoinciden = datos.pass === datos.pass2;
+        const nameValido = datos.name.trim() ?? "";
+        const apellidosValidos = datos.apellidos.trim() ?? "";
+        const usernameValido = datos.username.trim() ?? "";
+        const mailValido = datos.mail.trim() ?? "";
+        const passValida = datos.pass.trim() ?? "";
+        const pass2Valida = datos.pass2.trim() ?? "";
 
-
-
-        if (!nameValido || !apellidosValidos || !usernameValido || !mailValido || !passValida || !passCoinciden) {
+        if (!nameValido || !apellidosValidos || !usernameValido || !mailValido || !passValida || !pass2Valida) {
             setError(errores["campos-vacios"]);
             return;
         }
 
-        setLoged(true);
-        window.location.hash = "#/inicio";
+        const correoRegistrado = usuarios.some((usuario) => usuario.correo === datos.mail);
+        if (correoRegistrado) {
+            setError(errores["correo-registrado"]);
+            return;
+        }
+
+        const usernameDisponible = usuarios.some((usuario) => usuario.username === datos.username);
+        if (usernameDisponible) {
+            setError(errores["username-no-disponible"]);
+            return;
+        }
+
+        if(passValida.length < 8) {
+            setError(errores["pass-corta"]);
+            return;
+        }
+
+        if(passValida !== pass2Valida) {
+            setError(errores["pass-no-coinciden"]);
+            return;
+        }
+
+        const nuevoUsuario = {
+            nombre: nameValido,
+            apellidos: apellidosValidos,
+            username: usernameValido,
+            correo: mailValido,
+            passwd: passValida,
+        };
+
+        setUsuarios((prevUsuarios) => [...prevUsuarios, nuevoUsuario]);
+        setUser(nuevoUsuario);
+        setRes("ok");
+
+        const t = setTimeout(() => {
+            setLoged(true);
+            window.location.hash = "#/inicio";
+        }, 1500);
+
     };
 
     return (
@@ -72,6 +107,29 @@ export function Registro({ estado, setLoged }) {
                             </svg>
                             {error}
                         </p>
+                    )}
+                    {res === "ok" && (
+                        <div>
+                            <p
+                                className="animate-pop alerta alerta-ok"
+                                role="alert"
+                            >
+                                <svg
+                                    className="mt-0.5 h-4 w-4 shrink-0"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.33" />
+                                    <path d="m9 11 3 3L22 4" />
+                                </svg>
+                                Usuario registrado correctamente
+                            </p>
+                        </div>
                     )}
 
                     <div className="grid grid-cols-2 gap-4">
