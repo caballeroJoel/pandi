@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { BarraInferior } from "./BarraInferior";
+import { LinkSala } from "./LinkSala";
 
 const errores = {
     "codigo-invalido": "La sala con ese código no existe",
@@ -6,16 +8,42 @@ const errores = {
     "sala-completa": "Esta sala ya está llena",
 };
 
-export function Inicio({ estado }) {
-    const error = errores[estado];
+export function Inicio({ user, salas, usuarios }) {
+    const [error, setError] = useState();
+    const [codigo, setCodigo] = useState("");
+
+    function cambioCod(e) {
+        setCodigo(e.target.value.toUpperCase());
+    }
+
+    // console.log(salas);
+    const mostrarSalas = salas.filter((s) => s.privacidad === "publica");
+    // console.log(mostrarSalas);
+
+    function buscarPorCod(e) {
+        e.preventDefault();
+        const sala = salas.find((s) => s.codigo === codigo);
+
+        if (!sala) {
+            setError("codigo-invalido");
+            return;
+        }
+        if (sala.jugadores.length >= sala.max) {
+            setError("sala-completa");
+            return;
+        }
+        window.location.hash = `#/sala/${sala.id}`;
+    }
 
     return (
         <>
             <main className="mx-auto max-w-md px-6 pb-32 pt-8">
                 <header className="mb-6 flex items-center justify-between">
-                    <p className="font-display text-titulo-2 text-lima">Quedada</p>
+                    <p className="font-display text-titulo-2 text-lima">
+                        Quedada
+                    </p>
                     <span className="text-cuerpo-sm text-texto-suave">
-                        Hola, Joel
+                        Hola, {user.nombre}
                     </span>
                 </header>
 
@@ -36,7 +64,7 @@ export function Inicio({ estado }) {
                     Crear sala
                 </a>
 
-                <form className="mt-4" action="#/sala">
+                <form className="mt-4" onSubmit={buscarPorCod}>
                     <label htmlFor="codigo" className="etiqueta mb-2 block">
                         Unirme con código
                     </label>
@@ -47,12 +75,15 @@ export function Inicio({ estado }) {
                             </span>
                             <input
                                 id="codigo"
+                                name="codigo"
                                 type="text"
                                 maxLength={6}
                                 autoComplete="off"
                                 spellCheck="false"
                                 className="campo pl-9 font-mono uppercase tracking-[0.2em]"
                                 placeholder="K7PQ2M"
+                                value={codigo}
+                                onChange={cambioCod}
                             />
                         </div>
                         <button type="submit" className="btn-secundario">
@@ -61,9 +92,25 @@ export function Inicio({ estado }) {
                     </div>
 
                     {error && (
-                        <p className="animate-pop alerta alerta-error mt-2" role="alert">
-                            <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg>
-                            {error}
+                        <p
+                            className="animate-pop alerta alerta-error mt-2"
+                            role="alert"
+                        >
+                            <svg
+                                className="mt-0.5 h-4 w-4 shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 8v4" />
+                                <path d="M12 16h.01" />
+                            </svg>
+                            {errores[error]}
                         </p>
                     )}
                 </form>
@@ -72,124 +119,14 @@ export function Inicio({ estado }) {
                     <h2 className="etiqueta mb-4">Salas públicas</h2>
 
                     <ul className="flex flex-col gap-4">
-                        <li className="rounded-md bg-superficie p-6">
-                            <p className="font-mono text-cuerpo-sm font-bold tracking-[0.2em] text-texto-suave">
-                                #K7PQ2M
-                            </p>
-                            <h3 className="mt-1 font-display text-titulo-2">
-                                Sala de Paco Sanz
-                            </h3>
-                            <div className="mt-4 flex items-center justify-between gap-4">
-                                <div>
-                                    <div className="flex items-center">
-                                        <div className="flex -space-x-2">
-                                            <span className="avatar h-8 w-8 bg-coral text-[12px] ring-2 ring-superficie">
-                                                PS
-                                            </span>
-                                            <span className="avatar h-8 w-8 bg-lima text-[12px] ring-2 ring-superficie">
-                                                AM
-                                            </span>
-                                            <span className="avatar h-8 w-8 bg-cielo text-[12px] ring-2 ring-superficie">
-                                                LR
-                                            </span>
-                                            <span className="avatar h-8 w-8 bg-texto text-[12px] ring-2 ring-superficie">
-                                                JC
-                                            </span>
-                                            <span className="avatar h-8 w-8 bg-lima text-[12px] ring-2 ring-superficie">
-                                                MV
-                                            </span>
-                                        </div>
-                                        <span className="ml-2 text-cuerpo-sm font-semibold text-texto-suave">
-                                            +1
-                                        </span>
-                                    </div>
-                                    <p className="mt-1 text-cuerpo-sm text-texto-suave">
-                                        6/10 jugadores
-                                    </p>
-                                </div>
-                                <a
-                                    href="#/sala"
-                                    className="btn-secundario rounded-pill px-6"
-                                >
-                                    Unirse
-                                </a>
-                            </div>
-                        </li>
-
-                        <li className="rounded-md bg-superficie p-6">
-                            <p className="font-mono text-cuerpo-sm font-bold tracking-[0.2em] text-texto-suave">
-                                #H4WN8T
-                            </p>
-                            <h3 className="mt-1 font-display text-titulo-2">
-                                Viernes de trivial
-                            </h3>
-                            <div className="mt-4 flex items-center justify-between gap-4">
-                                <div>
-                                    <div className="flex -space-x-2">
-                                        <span className="avatar h-8 w-8 bg-cielo text-[12px] ring-2 ring-superficie">
-                                            RG
-                                        </span>
-                                        <span className="avatar h-8 w-8 bg-coral text-[12px] ring-2 ring-superficie">
-                                            EB
-                                        </span>
-                                    </div>
-                                    <p className="mt-1 text-cuerpo-sm text-texto-suave">
-                                        2/4 jugadores
-                                    </p>
-                                </div>
-                                <a
-                                    href="#/sala"
-                                    className="btn-secundario rounded-pill px-6"
-                                >
-                                    Unirse
-                                </a>
-                            </div>
-                        </li>
-
-                        <li className="rounded-md bg-superficie p-6">
-                            <p className="font-mono text-cuerpo-sm font-bold tracking-[0.2em] text-texto-suave">
-                                #R2XD9F
-                            </p>
-                            <h3 className="mt-1 font-display text-titulo-2">
-                                Los de clase
-                            </h3>
-                            <div className="mt-4 flex items-center justify-between gap-4">
-                                <div>
-                                    <div className="flex items-center">
-                                        <div className="flex -space-x-2">
-                                            <span className="avatar h-8 w-8 bg-lima text-[12px] ring-2 ring-superficie">
-                                                CS
-                                            </span>
-                                            <span className="avatar h-8 w-8 bg-texto text-[12px] ring-2 ring-superficie">
-                                                PL
-                                            </span>
-                                            <span className="avatar h-8 w-8 bg-cielo text-[12px] ring-2 ring-superficie">
-                                                AN
-                                            </span>
-                                            <span className="avatar h-8 w-8 bg-coral text-[12px] ring-2 ring-superficie">
-                                                DM
-                                            </span>
-                                            <span className="avatar h-8 w-8 bg-lima text-[12px] ring-2 ring-superficie">
-                                                IG
-                                            </span>
-                                        </div>
-                                        <span className="ml-2 text-cuerpo-sm font-semibold text-texto-suave">
-                                            +3
-                                        </span>
-                                    </div>
-                                    <p className="mt-1 text-cuerpo-sm text-texto-suave">
-                                        8/8 · Sala llena
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    className="btn-secundario rounded-pill px-6"
-                                    disabled
-                                >
-                                    Unirse
-                                </button>
-                            </div>
-                        </li>
+                        {mostrarSalas.map((sala) => (
+                            <LinkSala
+                                key={sala.id}
+                                sala={sala}
+                                usuarios={usuarios}
+                                setError={setError}
+                            />
+                        ))}
                     </ul>
                 </section>
             </main>
