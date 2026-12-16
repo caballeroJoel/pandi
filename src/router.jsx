@@ -29,6 +29,9 @@ export function resolverRuta(hash, loged, setLoged, usuarios, setUsuarios, user,
         window.location.hash = "#/inicio";
         return <Inicio user={user} salas={salas} usuarios={usuarios}/>;
     }
+    if (ruta[0] === "crear-sala") {
+        return <CrearSala></CrearSala>
+    }
 
     return <Error404 from="" />;
 }
