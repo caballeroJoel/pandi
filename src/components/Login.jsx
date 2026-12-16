@@ -19,7 +19,6 @@ export function Login({ setLoged, usuarios, setUser }) {
 
 
         if (usuarioEncontrado) {
-            console.log("Usuario encontrado:", usuarioEncontrado);
             setRes("ok");
             const t = setTimeout(() => {
                 setLoged(true);

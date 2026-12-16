@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { v4 as uuidv4 } from 'uuid';
 
 const errores = {
     "campos-vacios": "Todos los campos son obligatorios",
@@ -8,7 +9,7 @@ const errores = {
     "pass-no-coinciden": "Las contraseñas no coinciden",
 };
 
-export function Registro({ estado, setLoged, usuarios, setUsuarios, setUser }) {
+export function Registro({ setLoged, usuarios, setUsuarios, setUser }) {
     const [res, setRes] = useState(null);
     const [datos, setDatos] = useState({ name: "", apellidos: "", username: "", mail: "", pass: "", pass2: "" });
     const [error, setError] = useState(null);
@@ -56,6 +57,7 @@ export function Registro({ estado, setLoged, usuarios, setUsuarios, setUser }) {
         }
 
         const nuevoUsuario = {
+            id: uuidv4(),
             nombre: nameValido,
             apellidos: apellidosValidos,
             username: usernameValido,
@@ -175,7 +177,7 @@ export function Registro({ estado, setLoged, usuarios, setUsuarios, setUser }) {
                             autoComplete="username"
                             className="campo"
                             placeholder="joelcab"
-                            aria-invalid={estado === "username-no-disponible"}
+                            aria-invalid={error === "username-no-disponible"}
                             value={datos.username}
                             onChange={handleChange}
                         />
@@ -191,7 +193,7 @@ export function Registro({ estado, setLoged, usuarios, setUsuarios, setUser }) {
                             autoComplete="email"
                             className="campo"
                             placeholder="tu@correo.com"
-                            aria-invalid={estado === "correo-registrado"}
+                            aria-invalid={error === "correo-registrado"}
                             value={datos.mail}
                             onChange={handleChange}
                         />
@@ -207,7 +209,7 @@ export function Registro({ estado, setLoged, usuarios, setUsuarios, setUser }) {
                             autoComplete="new-password"
                             className="campo"
                             placeholder="Mínimo 8 caracteres"
-                            aria-invalid={estado === "pass-corta"}
+                            aria-invalid={error === "pass-corta"}
                             value={datos.pass}
                             onChange={handleChange}
                         />
@@ -223,7 +225,7 @@ export function Registro({ estado, setLoged, usuarios, setUsuarios, setUser }) {
                             autoComplete="new-password"
                             className="campo"
                             placeholder="••••••••"
-                            aria-invalid={estado === "pass-no-coinciden"}
+                            aria-invalid={error === "pass-no-coinciden"}
                             value={datos.pass2}
                             onChange={handleChange}
                         />
