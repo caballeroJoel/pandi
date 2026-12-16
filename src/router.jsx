@@ -9,53 +9,26 @@ import { AnadirAmigo } from "./components/AnadirAmigo.jsx";
 import { Usuario } from "./components/Usuario.jsx";
 import { Admin } from "./components/Admin.jsx";
 import { AdminUsuarios } from "./components/AdminUsuarios.jsx";
+import { Error404 } from "./components/Error404.jsx";
 
-export function resolverRuta(hash) {
+export function resolverRuta(hash, loged, setLoged, usuarios, setUser) {
     const ruta = hash.slice(2).split("/");
 
-    if (ruta[0] === '') {
-        return <Indice />;
-    }
-    
-    if (ruta[0] === "login") {
-        return <Login estado={ruta[1]} />;
-    }
-
-    if (ruta[0] === "registro") {
-        return <Registro estado={ruta[1]} />;
-    }
-
-    if (ruta[0] === "inicio") {
-        return <Inicio estado={ruta[1]} />;
+    if (!loged) {
+        if (ruta[0] === "login") {
+            return <Login setLoged={setLoged} usuarios={usuarios} setUser={setUser} />;
+        }
+        if (ruta[0] === "registro") {
+            return <Registro setLoged={setLoged} />;
+        }
+        window.location.hash = "#/error404";
+        return <Error404 from="login" />;
     }
 
-    if (ruta[0] === "crear-sala") {
-        return <CrearSala estado={ruta[1]} />;
+    if (ruta[0] === "" || ruta[0] === "inicio") {
+        window.location.hash = "#/inicio";
+        return <Inicio />;
     }
 
-    if (ruta[0] === "sala") {
-        return <Sala estado={ruta[1]} />;
-    }
-
-    if (ruta[0] === "amigos") {
-        return <Amigos />;
-    }
-
-    if (ruta[0] === "anadir-amigo") {
-        return <AnadirAmigo estado={ruta[1]} />;
-    }
-
-    if (ruta[0] === "usuario") {
-        return <Usuario estado={ruta[1]} />;
-    }
-
-    if (ruta[0] === "admin") {
-        return <Admin />;
-    }
-
-    if (ruta[0] === "admin-usuarios") {
-        return <AdminUsuarios />;
-    }
-    
-    return <Indice />;
+    return <Error404 from="" />;
 }
